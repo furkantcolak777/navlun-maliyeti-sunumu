@@ -10,13 +10,23 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Streamlit arayüzünü tamamen temizle
+# Iframe'i tarayıcı penceresinin tam boyutuna (100dvh) sabitle
 st.markdown("""
     <style>
         header[data-testid="stHeader"], footer, #MainMenu { display: none !important; }
         .stApp { background-color: #ffffff !important; overflow: hidden !important; }
         .block-container { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-        iframe { border: none !important; display: block !important; }
+        iframe {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            z-index: 999 !important;
+        }
     </style>
 """, unsafe_allow_html=True)
 
@@ -40,13 +50,13 @@ html_code = f"""
 <meta charset="UTF-8">
 <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; user-select: none; }}
-    body {{
+    html, body {{
         background-color: #ffffff;
-        height: 100vh;
+        height: 100dvh;
         width: 100vw;
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        justify-content: space-between;
         align-items: center;
         overflow: hidden;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -54,54 +64,59 @@ html_code = f"""
     .stage {{
         flex: 1;
         width: 100%;
+        min-height: 0;
         display: flex;
         justify-content: center;
         align-items: center;
-        padding: 12px 16px 68px 16px;
+        padding: 1.5vh 2vw 0.5vh 2vw;
     }}
     #slide-img {{
-        max-height: 90vh;
-        max-width: 98vw;
+        max-height: 100%;
+        max-width: 100%;
         width: auto;
         height: auto;
         object-fit: contain;
-        border-radius: 14px;
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.10);
+        border-radius: clamp(8px, 1.4vh, 16px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.10);
         border: 1px solid #e5e7eb;
     }}
-    /* Apple Dynamic Island Kontrol Kapsülü */
+    .dock-wrapper {{
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1vh 0 1.8vh 0;
+        flex-shrink: 0;
+    }}
+    /* Ekran boyutuyla orantılı ölçeklenen Apple Dynamic Island */
     .dynamic-island {{
-        position: fixed;
-        bottom: 14px;
-        left: 50%;
-        transform: translateX(-50%);
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: clamp(4px, 0.6vw, 8px);
         background: rgba(0, 0, 0, 0.92);
         backdrop-filter: blur(20px) saturate(180%);
         -webkit-backdrop-filter: blur(20px) saturate(180%);
-        padding: 6px 10px;
+        padding: clamp(4px, 0.7vh, 7px) clamp(8px, 1vw, 12px);
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        z-index: 9999;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
     }}
     .dynamic-island:hover {{
-        transform: translateX(-50%) scale(1.02);
+        transform: scale(1.03);
     }}
     .nav-btn {{
         border: none;
         background: rgba(255, 255, 255, 0.12);
         color: #ffffff;
-        font-size: 13px;
+        font-size: clamp(11px, 1.5vh, 14px);
         font-weight: 500;
-        height: 32px;
-        padding: 0 14px;
+        height: clamp(26px, 3.8vh, 36px);
+        padding: 0 clamp(10px, 1.3vw, 16px);
         border-radius: 999px;
         cursor: pointer;
         transition: background 0.15s ease, transform 0.1s ease;
+        white-space: nowrap;
     }}
     .nav-btn:hover:not(:disabled) {{
         background: rgba(255, 255, 255, 0.24);
@@ -118,10 +133,10 @@ html_code = f"""
         background: transparent;
         color: #f5f5f7;
         border: none;
-        font-size: 13px;
+        font-size: clamp(11px, 1.5vh, 14px);
         font-weight: 600;
-        height: 32px;
-        padding: 0 8px;
+        height: clamp(26px, 3.8vh, 36px);
+        padding: 0 clamp(6px, 0.8vw, 10px);
         cursor: pointer;
         outline: none;
         text-align: center;
@@ -138,10 +153,12 @@ html_code = f"""
     <img id="slide-img" src="" alt="Slide" />
 </div>
 
-<div class="dynamic-island">
-    <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">‹ Geri</button>
-    <select id="slide-select" onchange="goToSlide(this.value)"></select>
-    <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">İleri ›</button>
+<div class="dock-wrapper">
+    <div class="dynamic-island">
+        <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">‹ Geri</button>
+        <select id="slide-select" onchange="goToSlide(this.value)"></select>
+        <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">İleri ›</button>
+    </div>
 </div>
 
 <script>
@@ -153,7 +170,6 @@ html_code = f"""
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
 
-    // Açılır menüyü doldur
     slides.forEach((_, idx) => {{
         const opt = document.createElement("option");
         opt.value = idx;
@@ -181,7 +197,6 @@ html_code = f"""
         render();
     }}
 
-    // Klavye ok tuşları (Sol / Sağ) desteği
     document.addEventListener("keydown", (e) => {{
         if (e.key === "ArrowRight" || e.key === " ") changeSlide(1);
         if (e.key === "ArrowLeft") changeSlide(-1);
@@ -193,4 +208,4 @@ html_code = f"""
 </html>
 """
 
-components.html(html_code, height=900, scrolling=False)
+components.html(html_code, height=0, scrolling=False)
