@@ -2,6 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 import fitz
 import base64
+import os
 
 st.set_page_config(
     page_title="Statistical Analysis of Freight Costs | Furkan Talha Çolak",
@@ -30,7 +31,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 @st.cache_data
-def get_base64_slides(pdf_path):
+def get_base64_slides(pdf_path, file_mtime):
     doc = fitz.open(pdf_path)
     encoded_slides = []
     for page in doc:
@@ -39,7 +40,7 @@ def get_base64_slides(pdf_path):
         encoded_slides.append(f"data:image/png;base64,{b64}")
     return encoded_slides
 
-slides_data = get_base64_slides("sunum.pdf")
+slides_data = get_base64_slides("sunum.pdf", os.path.getmtime("sunum.pdf"))
 slides_js_array = str(slides_data)
 
 html_code = f"""
