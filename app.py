@@ -8,7 +8,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Modern Sunum Sahnesi ve Yüzen Kontrol Çubuğu Tasarımı
+# Beyaz Arka Plan, Tam Merkezlenmiş Slayt ve Açık Tema Kontrol Çubuğu
 st.markdown("""
     <style>
         /* Streamlit üst barını ve alt rozeti gizle */
@@ -16,38 +16,37 @@ st.markdown("""
         footer { display: none !important; }
         #MainMenu { display: none !important; }
         
-        /* Sayfa arka planı ve boşluk sıfırlama */
+        /* Sayfa arka planını temiz beyaz yap */
         .stApp {
-            background: radial-gradient(circle at center, #1a1d24 0%, #0d0f12 100%);
+            background-color: #ffffff !important;
         }
         .block-container {
-            padding: 1.2rem 2rem 5.5rem 2rem !important;
+            padding: 1.5rem 2rem 5.5rem 2rem !important;
             max-width: 100% !important;
         }
 
-        /* Slayt görselini tam ekran yüksekliğine göre ortala ve gölgelendir */
+        /* Ana içerik bloğunu yatayda kesin olarak ortala */
+        div[data-testid="stVerticalBlock"] {
+            align-items: center !important;
+        }
+
+        /* Slayt görselini tam ekran yüksekliğine göre ortala ve çerçevele */
         [data-testid="stImage"] {
             display: flex !important;
             justify-content: center !important;
-            align-items: center !important;
-            width: 100% !important;
-        }
-        [data-testid="stImage"] > div {
-            display: flex !important;
-            justify-content: center !important;
-            width: 100% !important;
+            margin: 0 auto !important;
         }
         [data-testid="stImage"] img {
-            max-height: 83vh !important;
+            max-height: 82vh !important;
             width: auto !important;
-            max-width: 95vw !important;
+            max-width: 94vw !important;
             object-fit: contain !important;
-            border-radius: 10px !important;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12) !important;
+            border: 1px solid #e2e8f0 !important;
         }
 
-        /* Alt kontrol çubuğunu ekranın altına sabitle (Yüzen Cam Kapsül) */
+        /* Alt kontrol çubuğunu ekranın altına sabitle (Açık Tema Cam Kapsül) */
         div[data-testid="stHorizontalBlock"] {
             position: fixed !important;
             bottom: 16px !important;
@@ -55,29 +54,44 @@ st.markdown("""
             transform: translateX(-50%) !important;
             width: 460px !important;
             max-width: 92vw !important;
-            background: rgba(24, 27, 34, 0.82) !important;
+            background: rgba(255, 255, 255, 0.90) !important;
             backdrop-filter: blur(12px) !important;
             -webkit-backdrop-filter: blur(12px) !important;
             padding: 8px 14px !important;
             border-radius: 50px !important;
-            border: 1px solid rgba(255, 255, 255, 0.14) !important;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12) !important;
             z-index: 9999 !important;
             align-items: center !important;
         }
 
-        /* Kapsül içindeki butonları sadeleştir */
+        /* Kapsül içindeki butonları açık temaya uyarla */
         div[data-testid="stHorizontalBlock"] button {
             border-radius: 30px !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            color: #f1f5f9 !important;
-            font-weight: 500 !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #f8fafc !important;
+            color: #0f172a !important;
+            font-weight: 600 !important;
             transition: all 0.2s ease !important;
         }
         div[data-testid="stHorizontalBlock"] button:hover:not(:disabled) {
-            background: rgba(59, 130, 246, 0.35) !important;
-            border-color: rgba(59, 130, 246, 0.6) !important;
+            background: #e2e8f0 !important;
+            border-color: #94a3b8 !important;
+        }
+        div[data-testid="stHorizontalBlock"] button:disabled {
+            opacity: 0.4 !important;
+        }
+
+        /* Slayt seçici (Selectbox) açık tema uyumu */
+        div[data-testid="stHorizontalBlock"] [data-baseweb="select"] > div {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+            border-radius: 25px !important;
+        }
+        div[data-testid="stHorizontalBlock"] [data-baseweb="select"] span {
+            color: #0f172a !important;
+            font-weight: 600 !important;
         }
     </style>
 """, unsafe_allow_html=True)
@@ -85,7 +99,6 @@ st.markdown("""
 @st.cache_data
 def load_slides(pdf_path):
     doc = fitz.open(pdf_path)
-    # 2.5x çözünürlük ile tablo ve yazılar kristal netliğinde görünür
     return [page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5)).tobytes("png") for page in doc]
 
 slides = load_slides("sunum.pdf")
