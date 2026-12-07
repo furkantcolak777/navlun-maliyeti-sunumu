@@ -10,7 +10,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Iframe'i tarayıcı penceresinin tam boyutuna (100dvh) sabitle
 st.markdown("""
     <style>
         header[data-testid="stHeader"], footer, #MainMenu { display: none !important; }
@@ -59,6 +58,7 @@ html_code = f"""
         justify-content: space-between;
         align-items: center;
         overflow: hidden;
+        outline: none;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }}
     .stage {{
@@ -88,7 +88,6 @@ html_code = f"""
         padding: 1vh 0 1.8vh 0;
         flex-shrink: 0;
     }}
-    /* Ekran boyutuyla orantılı ölçeklenen Apple Dynamic Island */
     .dynamic-island {{
         display: flex;
         align-items: center;
@@ -145,11 +144,22 @@ html_code = f"""
         background: #111111;
         color: #ffffff;
     }}
+    /* Kumanda "Ekranı Karart" (B / .) tuşu için siyah perde */
+    #blackout-screen {{
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #000000;
+        z-index: 99999;
+        cursor: pointer;
+    }}
 </style>
 </head>
-<body>
+<body tabindex="0" onclick="this.focus()">
 
-<div class="stage">
+<div id="blackout-screen" onclick="toggleBlackout()"></div>
+
+<div class="stage" onclick="changeSlide(1)" title="İleri geçmek için tıklayın veya kumandayı kullanın">
     <img id="slide-img" src="" alt="Slide" />
 </div>
 
@@ -169,6 +179,7 @@ html_code = f"""
     const selectEl = document.getElementById("slide-select");
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
+    const blackoutEl = document.getElementById("blackout-screen");
 
     slides.forEach((_, idx) => {{
         const opt = document.createElement("option");
@@ -182,9 +193,15 @@ html_code = f"""
         selectEl.value = currentIdx;
         prevBtn.disabled = currentIdx === 0;
         nextBtn.disabled = currentIdx === slides.length - 1;
+        window.focus();
     }}
 
     function changeSlide(step) {{
+        // Eğer ekran karartılmışsa önce perdeyi kaldır
+        if (blackoutEl.style.display === "block") {{
+            blackoutEl.style.display = "none";
+            return;
+        }}
         const next = currentIdx + step;
         if (next >= 0 && next < slides.length) {{
             currentIdx = next;
@@ -197,10 +214,38 @@ html_code = f"""
         render();
     }}
 
-    document.addEventListener("keydown", (e) => {{
-        if (e.key === "ArrowRight" || e.key === " ") changeSlide(1);
-        if (e.key === "ArrowLeft") changeSlide(-1);
-    }});
+    function toggleBlackout() {{
+        blackoutEl.style.display = (blackoutEl.style.display === "block") ? "none" : "block";
+    }}
+
+    function handleKey(e) {{
+        // Tüm slayt kumandalarının kullandığı İLERİ tuşları
+        if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {{
+            e.preventDefault();
+            changeSlide(1);
+        }}
+        // Tüm slayt kumandalarının kullandığı GERİ tuşları
+        else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) {{
+            e.preventDefault();
+            changeSlide(-1);
+        }}
+        // Kumanda "Ekranı Karart" tuşu (B veya nokta)
+        else if (e.key === "b" || e.key === "B" || e.key === ".") {{
+            e.preventDefault();
+            toggleBlackout();
+        }}
+    }}
+
+    window.addEventListener("keydown", handleKey);
+    // Üst pencereden (Streamlit ana sayfasından) gelen kumanda tuşlarını da yakala
+    try {{
+        window.parent.document.addEventListener("keydown", handleKey);
+    }} catch (err) {{}}
+
+    window.onload = () => {{
+        document.body.focus();
+        render();
+    }};
 
     render();
 </script>
