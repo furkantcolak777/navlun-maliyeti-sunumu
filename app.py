@@ -4,6 +4,8 @@ import fitz
 import base64
 import os
 
+# -- EVET SUNUM YAPABİLMEK İÇİN WEB SİTESİ TASARLADIM ABİ AYNEN ABİ USB TAŞIMAYIZ ABİ BİZ BU İŞİN AMELESİYİZ ABİ
+
 st.set_page_config(
     page_title="Statistical Analysis of Freight Costs | Furkan Talha Çolak",
     page_icon="🃏",
